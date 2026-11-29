@@ -27,6 +27,7 @@ class GraphError(RuntimeError):
         subcode: int | None = None,
         fbtrace_id: str | None = None,
     ) -> None:
+        """Store the Graph API error details."""
         super().__init__(message)
         self.code = code
         self.subcode = subcode
@@ -39,6 +40,7 @@ class GraphError(RuntimeError):
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "GraphError":
+        """Build an error from a Graph API error object."""
         return cls(
             message=payload.get("message", "unknown Graph API error"),
             code=payload.get("code"),
@@ -58,6 +60,7 @@ class InstagramClient:
         timeout: int = 30,
         session: requests.Session | None = None,
     ) -> None:
+        """Create a client for one Instagram account."""
         self.user_id = user_id
         self.access_token = access_token
         self.api_version = api_version
@@ -65,9 +68,11 @@ class InstagramClient:
         self._session = session or requests.Session()
 
     def _url(self, path: str) -> str:
+        """Build a versioned Graph API URL."""
         return GRAPH_URL.format(version=self.api_version, path=path.lstrip("/"))
 
     def _get(self, path: str, **params: Any) -> dict[str, Any]:
+        """Perform a GET request and return the JSON payload."""
         params.setdefault("access_token", self.access_token)
         response = self._session.get(
             self._url(path), params=params, timeout=self.timeout

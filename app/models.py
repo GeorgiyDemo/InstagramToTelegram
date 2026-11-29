@@ -27,6 +27,7 @@ class MediaItem:
 
 
 def _asset_from_node(node: dict[str, Any]) -> Asset | None:
+    """Build an asset from a Graph API media node."""
     url = node.get("media_url")
     if not url:
         # Graph API omits media_url for reels with disabled downloads
@@ -42,7 +43,6 @@ def _asset_from_node(node: dict[str, Any]) -> Asset | None:
 
 def media_from_node(node: dict[str, Any]) -> MediaItem:
     """Convert a Graph API media object into a MediaItem."""
-
     children = (node.get("children") or {}).get("data") or []
     if children:
         assets = tuple(a for a in (_asset_from_node(child) for child in children) if a)

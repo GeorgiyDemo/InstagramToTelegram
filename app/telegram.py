@@ -20,6 +20,7 @@ class TelegramError(RuntimeError):
     """Telegram Bot API returned an error."""
 
     def __init__(self, message: str, code: int | None = None) -> None:
+        """Store the Bot API error details."""
         super().__init__(message)
         self.code = code
 
@@ -30,16 +31,23 @@ class MediaUnavailable(RuntimeError):
 
 @dataclass(frozen=True)
 class Downloaded:
+    """Bytes of one downloaded media file."""
+
     content: bytes
     mime: str
     is_video: bool
 
     @property
     def size(self) -> int:
+        """Return the payload size in bytes."""
         return len(self.content)
 
 
-def build_caption(text: str, permalink: str = "", append_permalink: bool = False) -> str:
+def build_caption(
+    text: str,
+    permalink: str = "",
+    append_permalink: bool = False,
+) -> str:
     """Prepare a caption that fits Telegram limits."""
     caption = (text or "").strip()
     if append_permalink and permalink:
@@ -62,6 +70,7 @@ class TelegramClient:
         max_total_bytes: int = 100 * 1024 * 1024,
         session: requests.Session | None = None,
     ) -> None:
+        """Create a client for one Telegram bot and chat."""
         self.chat_id = chat_id
         self.timeout = timeout
         self.max_photo_bytes = max_photo_bytes
@@ -71,6 +80,7 @@ class TelegramClient:
         self._base_url = TELEGRAM_URL.format(token=token, method="{method}")
 
     def _url(self, method: str) -> str:
+        """Build a Bot API method URL."""
         return self._base_url.format(method=method)
 
     def _call(
@@ -79,6 +89,7 @@ class TelegramClient:
         data: dict[str, str] | None = None,
         files: dict[str, tuple[str, bytes, str]] | None = None,
     ) -> dict:
+        """Call a Bot API method, retrying transient errors."""
         payload = dict(data or {})
         for attempt in range(1, 4):
             try:
@@ -106,10 +117,14 @@ class TelegramClient:
             error_code = body.get("error_code") or response.status_code
             retry_after = (body.get("parameters") or {}).get("retry_after")
 
-            transient = error_code == 429 or (isinstance(error_code, int) and error_code >= 500)
+            transient = error_code == 429 or (
+                isinstance(error_code, int) and error_code >= 500
+            )
             if transient and attempt < 3:
                 delay = min(int(retry_after or 2**attempt), 60)
-                log.warning("%s failed (%s), retrying in %ss", method, description, delay)
+                log.warning(
+                    "%s failed (%s), retrying in %ss", method, description, delay
+                )
                 time.sleep(delay)
                 continue
 
@@ -118,6 +133,7 @@ class TelegramClient:
         raise TelegramError(f"{method}: retries exhausted")
 
     def _download(self, asset) -> Downloaded:
+        """Download one asset, enforcing its size limit."""
         limit = self.max_video_bytes if asset.is_video else self.max_photo_bytes
         try:
             with self._session.get(
@@ -136,7 +152,11 @@ class TelegramClient:
                     if total > limit:
                         raise MediaUnavailable(f"file exceeds {limit} bytes")
                     chunks.append(chunk)
-                mime = (response.headers.get("Content-Type") or "").split(";")[0].strip()
+                mime = (
+                    (response.headers.get("Content-Type") or "")
+                    .split(";")[0]
+                    .strip()
+                )
         except requests.RequestException as exc:
             raise MediaUnavailable(f"download failed: {exc}") from exc
 
@@ -161,7 +181,9 @@ class TelegramClient:
                 log.warning("Skipping asset of %s: %s", item.permalink, exc)
                 continue
             if total + blob.size > self.max_total_bytes:
-                log.warning("Skipping asset of %s: upload budget exceeded", item.permalink)
+                log.warning(
+                    "Skipping asset of %s: upload budget exceeded", item.permalink
+                )
                 continue
             total += blob.size
             downloaded.append(blob)
@@ -175,6 +197,7 @@ class TelegramClient:
             self._send_group(downloaded, caption)
 
     def _send_single(self, blob: Downloaded, caption: str) -> None:
+        """Upload one photo or video."""
         if blob.is_video:
             data = {
                 "chat_id": self.chat_id,
@@ -192,6 +215,7 @@ class TelegramClient:
             self._call("sendPhoto", data=data, files=files)
 
     def _send_group(self, blobs: list[Downloaded], caption: str) -> None:
+        """Upload several assets as a media group."""
         media = []
         files: dict[str, tuple[str, bytes, str]] = {}
         for index, blob in enumerate(blobs):
@@ -214,6 +238,7 @@ class TelegramClient:
         )
 
     def send_text(self, text: str) -> None:
+        """Send a plain text message to the channel."""
         self._call(
             "sendMessage",
             data={

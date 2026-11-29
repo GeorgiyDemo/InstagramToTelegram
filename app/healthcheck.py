@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 def main() -> int:
+    """Return 0 when the heartbeat is fresh enough."""
     data_dir = Path(os.getenv("DATA_DIR", "/data"))
     max_age = int(os.getenv("HEALTHCHECK_MAX_AGE_SECONDS", "7200"))
     heartbeat = data_dir / "heartbeat"

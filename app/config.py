@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 def _required(name: str) -> str:
+    """Read a required environment variable."""
     value = os.getenv(name, "").strip()
     if not value:
         raise RuntimeError(f"Required environment variable {name} is not set")
@@ -15,11 +16,13 @@ def _required(name: str) -> str:
 
 
 def _optional(name: str, default: str) -> str:
+    """Read an optional environment variable with a fallback."""
     value = os.getenv(name, "").strip()
     return value or default
 
 
 def _int(name: str, default: int) -> int:
+    """Read an integer environment variable."""
     raw = os.getenv(name, "").strip()
     if not raw:
         return default
@@ -30,6 +33,7 @@ def _int(name: str, default: int) -> int:
 
 
 def _bool(name: str, default: bool) -> bool:
+    """Read a boolean environment variable."""
     raw = os.getenv(name, "").strip().lower()
     if not raw:
         return default
@@ -58,6 +62,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        """Build settings from the process environment."""
         data_dir = Path(_optional("DATA_DIR", "/data"))
         max_photo_mb = _int("MAX_PHOTO_MB", 10)
         max_video_mb = _int("MAX_VIDEO_MB", 50)
@@ -81,8 +86,10 @@ class Settings:
 
     @property
     def db_path(self) -> Path:
+        """Path to the SQLite state database."""
         return self.data_dir / "state.sqlite3"
 
     @property
     def heartbeat_path(self) -> Path:
+        """Path to the file touched by every polling cycle."""
         return self.data_dir / "heartbeat"

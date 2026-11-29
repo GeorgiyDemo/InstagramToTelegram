@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 
 
 def _setup_logging(level: str) -> None:
+    """Configure root logging with a simple format."""
     logging.basicConfig(
         level=getattr(logging, level, logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -24,6 +25,7 @@ def _setup_logging(level: str) -> None:
 
 
 def main() -> int:
+    """Run the polling loop until SIGTERM or SIGINT."""
     _setup_logging("INFO")
     try:
         settings = Settings.from_env()
@@ -54,6 +56,7 @@ def main() -> int:
     stop = threading.Event()
 
     def _handle_signal(signum: int, _frame) -> None:
+        """Stop the loop on the next iteration."""
         log.info("Received signal %s, shutting down", signum)
         stop.set()
 

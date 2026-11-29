@@ -23,6 +23,7 @@ class Pipeline:
         instagram: InstagramClient,
         telegram: TelegramClient,
     ) -> None:
+        """Store the dependencies of the pipeline."""
         self.settings = settings
         self.db = db
         self.instagram = instagram
@@ -51,6 +52,7 @@ class Pipeline:
         return posted
 
     def _hashtag_id(self) -> str:
+        """Return the cached hashtag id or resolve it once."""
         key = f"hashtag_id:{self.settings.hashtag}"
         cached = self.db.get_meta(key)
         if cached:
@@ -79,6 +81,7 @@ class Pipeline:
         )
 
     def _publish(self, item: MediaItem) -> None:
+        """Publish one post and record it as seen."""
         caption = build_caption(
             item.caption,
             item.permalink,
@@ -93,7 +96,9 @@ class Pipeline:
                 self.telegram.send_text(self._fallback_text(item))
         self.db.mark_seen(item.id, item.permalink)
 
-    def _fallback_text(self, item: MediaItem) -> str:
+    @staticmethod
+    def _fallback_text(item: MediaItem) -> str:
+        """Compose a text message for a post without downloadable media."""
         caption = item.caption.strip()
         if caption:
             return f"New Instagram post\n\n{caption[:800]}\n\n{item.permalink}".strip()

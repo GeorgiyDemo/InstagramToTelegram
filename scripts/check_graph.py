@@ -29,6 +29,7 @@ MEDIA_FIELDS = (
 
 
 def load_env(path: Path) -> dict[str, str]:
+    """Read simple KEY=VALUE pairs from a file."""
     values: dict[str, str] = {}
     if not path.exists():
         return values
@@ -42,6 +43,7 @@ def load_env(path: Path) -> dict[str, str]:
 
 
 def call(version: str, path: str, params: dict[str, str]) -> dict:
+    """Perform a Graph API GET request."""
     url = GRAPH.format(version=version, path=path.lstrip("/"))
     url += "?" + urllib.parse.urlencode(params)
     try:
@@ -53,16 +55,20 @@ def call(version: str, path: str, params: dict[str, str]) -> dict:
             payload = json.loads(raw)
         except ValueError:
             payload = {"error": {"message": raw or str(exc)}}
-        raise RuntimeError(json.dumps(payload.get("error", payload), ensure_ascii=False))
+        raise RuntimeError(
+            json.dumps(payload.get("error", payload), ensure_ascii=False)
+        )
 
 
 def mask(token: str) -> str:
+    """Hide most of a secret for logs."""
     if len(token) <= 10:
         return "***"
     return f"{token[:6]}...{token[-4:]}"
 
 
 def main() -> int:
+    """Run the credential checks."""
     parser = argparse.ArgumentParser()
     parser.add_argument("env_file", nargs="?", default=".env")
     args = parser.parse_args()
@@ -86,7 +92,11 @@ def main() -> int:
     print(f"API {version}, IG_USER_ID={user_id}, token={mask(token)}, tag=#{tag}")
 
     try:
-        account = call(version, user_id, {"fields": "username,name", "access_token": token})
+        account = call(
+            version,
+            user_id,
+            {"fields": "username,name", "access_token": token},
+        )
         print(f"account: @{account.get('username')} ({account.get('name')})")
 
         found = call(
