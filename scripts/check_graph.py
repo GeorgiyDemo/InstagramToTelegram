@@ -47,8 +47,9 @@ def call(version: str, path: str, params: dict[str, str]) -> dict:
     url = GRAPH.format(version=version, path=path.lstrip("/"))
     url += "?" + urllib.parse.urlencode(params)
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            return json.load(response)
+        # GRAPH is a fixed https:// URL, the scheme cannot be file://.
+        with urllib.request.urlopen(url, timeout=30) as resp:  # skipcq: BAN-B310
+            return json.load(resp)
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", "replace")
         try:
