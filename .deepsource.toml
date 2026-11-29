@@ -12,4 +12,4 @@ name = "docker"
 enabled = true
 
   [analyzers.meta]
-  dockerfile_paths = ["sender/Dockerfile"]
+  dockerfile_paths = ["Dockerfile"]
