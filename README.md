@@ -88,9 +88,19 @@ docker compose up -d --build
 docker compose logs -f sender
 ```
 
-State lives in `./data` on the host (SQLite database and a heartbeat file). The
-container has a healthcheck that fails when the polling loop stops updating the
-heartbeat.
+State lives in the `ig2tg-state` Docker volume (SQLite database and a heartbeat
+file). The container runs with a read-only root filesystem and has a healthcheck
+that fails when the polling loop stops updating the heartbeat.
+
+## Deploying to greytiger
+
+```console
+./deploy.sh
+```
+
+The script syncs the project to `/home/demg/instagram-to-telegram`, builds the
+image and restarts the service. `.env` and the state volume stay on the server;
+create `.env` there once from `.env.example`.
 
 ## Graph API limitations
 

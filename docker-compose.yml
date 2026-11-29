@@ -1,16 +1,27 @@
 services:
   sender:
     build: .
-    image: ig2tg-sender:latest
+    image: ig2tg-sender:2.0.0
     container_name: ig2tg-sender
-    env_file: .env
+    env_file:
+      - .env
     environment:
       DATA_DIR: /data
+      HEALTHCHECK_MAX_AGE_SECONDS: "7200"
     volumes:
-      - ./data:/data
+      - ig2tg-state:/data
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  ig2tg-state:
+    name: ig2tg-state
