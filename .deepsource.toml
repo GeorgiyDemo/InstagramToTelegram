@@ -1,5 +1,7 @@
 version = 1
 
+exclude_patterns = ["tests/**"]
+
 [[analyzers]]
 name = "python"
 enabled = true
@@ -12,4 +14,4 @@ name = "docker"
 enabled = true
 
   [analyzers.meta]
-  dockerfile_paths = ["sender/Dockerfile"]
+  dockerfile_paths = ["Dockerfile"]

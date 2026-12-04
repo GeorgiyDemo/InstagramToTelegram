@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+.idea
+.pytest_cache
+__pycache__
+*.pyc
+data
+tests
+.env
+.env.example
+README.md
+LICENSE
